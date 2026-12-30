@@ -119,6 +119,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Tauri android init
+        run: pnpm run tauri android init
+
       - name: Tauri android build
         run: pnpm run tauri android build -- --release
 

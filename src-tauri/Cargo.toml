@@ -4,6 +4,7 @@ description = "哪吒压缩 / NachaZip — 多格式通用压缩/解压缩工具
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
+license = "GPL-3.0-or-later"
 
 [dependencies]
 # Tauri 2.x 框架（核心功能 dialog/fs/shell/notification 已内置于默认 features）

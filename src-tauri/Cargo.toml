@@ -1,0 +1,59 @@
+[package]
+name = "sayhi-zip-tauri"
+description = "哪吒压缩 / NachaZip — 多格式通用压缩/解压缩工具（Tauri 桌面端）"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[dependencies]
+# Tauri 2.x 框架（核心功能 dialog/fs/shell/notification 已内置于默认 features）
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+thiserror = "1.0"
+chrono = "0.4"
+
+# 常用系统目录（快速访问）
+dirs = "6"
+# 原生文件 / 文件夹选择对话框
+rfd = "0.15"
+# 系统图标转 PNG data URL
+base64 = "0.23"
+png = "0.18"
+# GitHub Releases 检查更新（HTTPS + rustls/WebPKI + JSON）
+ureq = { version = "2.10", default-features = false, features = ["tls", "json"] }
+semver = "1"
+
+# 压缩与归档（复用 GPUI 版成熟实现）
+zip = { version = "2.6", default-features = false, features = ["deflate", "aes-crypto", "time"] }
+encoding_rs = "0.8"
+tar = "0.4"
+flate2 = "1.0"
+bzip2 = "0.4"
+xz2 = "0.1"
+zesven = "3.2"
+rar-reader = "0.1"
+
+# Windows API（文件关联、注册表）
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_System_Registry",
+    "Win32_Foundation",
+    "Win32_Graphics",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# SHGetFileInfoW / GDI 位图读取（windows-sys 0.61 已移除 ShellApi）
+windows-sys-shell = { package = "windows-sys", version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+tauri-build = "2"
+
+[dev-dependencies]
+tempfile = "3"

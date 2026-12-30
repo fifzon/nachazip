@@ -29,11 +29,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Tauri build windows
-        run: npm run tauri build
+        run: pnpm run tauri build
 
       - name: Upload windows artifacts
         uses: actions/upload-artifact@v7
@@ -64,11 +69,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Tauri build linux
-        run: npm run tauri build
+        run: pnpm run tauri build
 
       - name: Upload linux artifacts
         uses: actions/upload-artifact@v7
@@ -101,11 +111,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Tauri android build
-        run: npm run tauri android build -- --release
+        run: pnpm run tauri android build -- --release
 
       - name: Upload android artifacts
         uses: actions/upload-artifact@v7

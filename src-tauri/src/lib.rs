@@ -129,6 +129,8 @@ pub fn run() {
             commands::install_update,
             commands::open_release_page,
         ])
+        // Android/iOS 上由本插件提供系统文件选择（SAF）能力；桌面端对话框仍走 rfd
+        .plugin(tauri_plugin_dialog::init())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -1027,19 +1027,46 @@ pub async fn save_file_dialog(
     CommandResult::ok(picked.map(|p| p.to_string_lossy().to_string()))
 }
 
-/// 移动端（Android/iOS）无 rfd 后端：对话框命令返回友好错误，前端可提示改用输入路径。
+/// 移动端（Android/iOS）走 tauri-plugin-dialog（系统 SAF / 原生选择器）。
+/// 注意：移动端 SAF 不支持文件类型过滤与起始目录，相关参数被忽略。
 #[cfg(any(target_os = "android", target_os = "ios"))]
 #[tauri::command]
 pub async fn open_file_dialog(
-    _title: Option<String>,
+    app: tauri::AppHandle,
+    title: Option<String>,
     _filters: Option<Vec<String>>,
-    _multiple: Option<bool>,
+    multiple: Option<bool>,
     _start_dir: Option<String>,
 ) -> CommandResult<Vec<String>> {
-    CommandResult::err("移动端暂不支持文件选择对话框，请手动输入路径")
+    use tauri_plugin_dialog::DialogExt;
+    let mut builder = app.dialog().file();
+    if let Some(title) = title.as_deref() {
+        builder = builder.set_title(title);
+    }
+    let picked: Vec<PathBuf> = if multiple.unwrap_or(false) {
+        builder
+            .blocking_pick_files()
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|p| p.into_path().ok())
+            .collect()
+    } else {
+        builder
+            .blocking_pick_file()
+            .into_iter()
+            .filter_map(|p| p.into_path().ok())
+            .collect()
+    };
+    CommandResult::ok(
+        picked
+            .into_iter()
+            .map(|p| p.to_string_lossy().to_string())
+            .collect(),
+    )
 }
 
-/// 移动端文件夹选择对话框桩实现。
+/// 移动端文件夹选择：tauri-plugin-dialog 的 Android 实现只支持文件选择/保存（SAF），
+/// 没有文件夹选择器，因此保留友好错误提示，前端可提示手动输入路径。
 #[cfg(any(target_os = "android", target_os = "ios"))]
 #[tauri::command]
 pub async fn open_folder_dialog(
@@ -1049,16 +1076,28 @@ pub async fn open_folder_dialog(
     CommandResult::err("移动端暂不支持文件夹选择对话框，请手动输入路径")
 }
 
-/// 移动端保存文件对话框桩实现。
+/// 移动端保存文件对话框（tauri-plugin-dialog；Android 上为 SAF 创建文档）。
 #[cfg(any(target_os = "android", target_os = "ios"))]
 #[tauri::command]
 pub async fn save_file_dialog(
-    _title: Option<String>,
-    _default_name: Option<String>,
+    app: tauri::AppHandle,
+    title: Option<String>,
+    default_name: Option<String>,
     _filters: Option<Vec<String>>,
     _default_dir: Option<String>,
 ) -> CommandResult<Option<String>> {
-    CommandResult::err("移动端暂不支持保存对话框，请手动输入路径")
+    use tauri_plugin_dialog::DialogExt;
+    let mut builder = app.dialog().file();
+    if let Some(title) = title.as_deref() {
+        builder = builder.set_title(title);
+    }
+    if let Some(name) = default_name.as_deref() {
+        builder = builder.set_file_name(name);
+    }
+    let picked = builder
+        .blocking_save_file()
+        .and_then(|p| p.into_path().ok());
+    CommandResult::ok(picked.map(|p| p.to_string_lossy().to_string()))
 }
 
 /// 以 UTF-8 写入文本文件（用于导出 YAML 打包配置等）。

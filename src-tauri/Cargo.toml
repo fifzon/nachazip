@@ -6,6 +6,12 @@ edition = "2021"
 rust-version = "1.85"
 license = "GPL-3.0-or-later"
 
+# 库目标：移动端（Android/iOS）构建必需（tauri android build 以 --lib 编译）。
+# `_lib` 后缀避免与 bin 在 Windows 上重名冲突；crate-type 供 JNI/iOS 链接。
+[lib]
+name = "sayhi_zip_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [dependencies]
 # Tauri 2.x 框架（核心功能 dialog/fs/shell/notification 已内置于默认 features）
 tauri = { version = "2", features = [] }

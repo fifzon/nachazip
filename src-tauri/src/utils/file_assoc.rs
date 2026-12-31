@@ -200,6 +200,21 @@ mod registry {
         read_default(&format!(r"Software\Classes\.{ext}")).as_deref() == Some(PROG_ID)
     }
 
+    /// 通知 Shell 关联与图标已变更，资源管理器立即刷新（否则图标走缓存不更新）。
+    fn notify_shell() {
+        use windows_sys_shell::Win32::UI::Shell::{
+            SHCNF_IDLIST, SHCNE_ASSOCCHANGED, SHCNE_UPDATEIMAGE, SHChangeNotify,
+        };
+        unsafe {
+            SHChangeNotify(
+                (SHCNE_ASSOCCHANGED | SHCNE_UPDATEIMAGE) as i32,
+                SHCNF_IDLIST,
+                std::ptr::null(),
+                std::ptr::null(),
+            );
+        }
+    }
+
     /// 关联扩展名：写 ProgID 定义（描述/图标/打开命令）并把 `.ext` 指向它。
     pub fn associate(ext: &str) -> Result<(), String> {
         let exe = std::env::current_exe().map_err(|err| format!("无法定位程序路径: {err}"))?;
@@ -210,7 +225,9 @@ mod registry {
             &format!(r"Software\Classes\{PROG_ID}\shell\open\command"),
             &open_command(&exe),
         )?;
-        write_default(&format!(r"Software\Classes\.{ext}"), PROG_ID)
+        write_default(&format!(r"Software\Classes\.{ext}"), PROG_ID)?;
+        notify_shell();
+        Ok(())
     }
 
     /// 取消关联：仅当默认值指向本应用时才删除，避免破坏其他程序的关联。
@@ -218,7 +235,9 @@ mod registry {
         if !is_associated(ext) {
             return Ok(());
         }
-        delete_default(&format!(r"Software\Classes\.{ext}"))
+        let result = delete_default(&format!(r"Software\Classes\.{ext}"));
+        notify_shell();
+        result
     }
 
     /// 删除整个键（仅手动往返测试的清理用）。

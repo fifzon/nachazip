@@ -923,7 +923,8 @@ pub fn list_roots() -> CommandResult<Vec<RootDto>> {
     CommandResult::ok(roots)
 }
 
-/// 打开文件选择对话框（rfd 原生对话框）。
+/// 打开文件选择对话框（rfd 原生对话框，仅桌面端）。
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 pub async fn open_file_dialog(
     title: Option<String>,
@@ -965,7 +966,8 @@ pub async fn open_file_dialog(
     )
 }
 
-/// 打开文件夹选择对话框。
+/// 打开文件夹选择对话框（仅桌面端）。
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 pub async fn open_folder_dialog(
     title: Option<String>,
@@ -989,7 +991,8 @@ pub async fn open_folder_dialog(
     CommandResult::ok(picked.map(|p| p.to_string_lossy().to_string()))
 }
 
-/// 打开保存文件对话框。
+/// 打开保存文件对话框（仅桌面端）。
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 pub async fn save_file_dialog(
     title: Option<String>,
@@ -1022,6 +1025,40 @@ pub async fn save_file_dialog(
     }
     let picked = dialog.save_file();
     CommandResult::ok(picked.map(|p| p.to_string_lossy().to_string()))
+}
+
+/// 移动端（Android/iOS）无 rfd 后端：对话框命令返回友好错误，前端可提示改用输入路径。
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+pub async fn open_file_dialog(
+    _title: Option<String>,
+    _filters: Option<Vec<String>>,
+    _multiple: Option<bool>,
+    _start_dir: Option<String>,
+) -> CommandResult<Vec<String>> {
+    CommandResult::err("移动端暂不支持文件选择对话框，请手动输入路径")
+}
+
+/// 移动端文件夹选择对话框桩实现。
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+pub async fn open_folder_dialog(
+    _title: Option<String>,
+    _default_path: Option<String>,
+) -> CommandResult<Option<String>> {
+    CommandResult::err("移动端暂不支持文件夹选择对话框，请手动输入路径")
+}
+
+/// 移动端保存文件对话框桩实现。
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+pub async fn save_file_dialog(
+    _title: Option<String>,
+    _default_name: Option<String>,
+    _filters: Option<Vec<String>>,
+    _default_dir: Option<String>,
+) -> CommandResult<Option<String>> {
+    CommandResult::err("移动端暂不支持保存对话框，请手动输入路径")
 }
 
 /// 以 UTF-8 写入文本文件（用于导出 YAML 打包配置等）。
@@ -1188,7 +1225,8 @@ fn main_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
         .ok_or_else(|| "未找到主窗口".to_string())
 }
 
-/// 最小化主窗口（自定义菜单栏按钮）。
+/// 最小化主窗口（自定义菜单栏按钮，仅桌面端）。
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 pub fn window_minimize(app: AppHandle) -> CommandResult<bool> {
     match main_window(&app).and_then(|w| w.minimize().map_err(|e| e.to_string())) {
@@ -1197,7 +1235,8 @@ pub fn window_minimize(app: AppHandle) -> CommandResult<bool> {
     }
 }
 
-/// 切换主窗口最大化 / 还原，返回切换后的最大化状态。
+/// 切换主窗口最大化 / 还原，返回切换后的最大化状态（仅桌面端）。
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 pub fn window_toggle_maximize(app: AppHandle) -> CommandResult<bool> {
     match main_window(&app) {
@@ -1217,6 +1256,20 @@ pub fn window_toggle_maximize(app: AppHandle) -> CommandResult<bool> {
         },
         Err(error) => CommandResult::err(error),
     }
+}
+
+/// 移动端（Android/iOS）无桌面窗口概念：窗口控制命令返回友好错误。
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+pub fn window_minimize(_app: AppHandle) -> CommandResult<bool> {
+    CommandResult::err("移动端不支持最小化窗口")
+}
+
+/// 移动端窗口最大化切换桩实现。
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+pub fn window_toggle_maximize(_app: AppHandle) -> CommandResult<bool> {
+    CommandResult::err("移动端不支持最大化窗口")
 }
 
 /// 查询主窗口是否处于最大化状态（用于同步菜单栏还原图标）。

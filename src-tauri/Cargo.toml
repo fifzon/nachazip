@@ -23,7 +23,6 @@ chrono = "0.4"
 
 # 常用系统目录（快速访问）
 dirs = "6"
-# 原生文件 / 文件夹选择对话框（Android 不支持 rfd，仅桌面端引入）
 # 系统图标转 PNG data URL
 base64 = "0.23"
 png = "0.18"
@@ -40,6 +39,10 @@ bzip2 = "0.4"
 xz2 = "0.1"
 zesven = "3.2"
 rar-reader = "0.1"
+
+# 原生文件 / 文件夹选择对话框（仅桌面端；Android/iOS 无 rfd 后端，命令走移动端桩实现）
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+rfd = "0.15"
 
 # Windows API（文件关联、注册表）
 [target.'cfg(windows)'.dependencies]

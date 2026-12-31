@@ -12,8 +12,8 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 读取格式 | `.zip` `.7z` `.rar`（只读）`.tar` `.tar.gz` `.tar.bz2` `.tar.xz` |
-| 写入格式 | `.zip` `.7z` `.tar` `.tar.gz` `.tar.bz2` `.tar.xz`（RAR 仅可读取，不支持写出） |
+| 读取格式 | `.zip` `.7z` `.rar`（只读）`.iso`（只读）`.tar` `.tar.gz` `.tar.bz2` `.tar.xz` |
+| 写入格式 | `.zip` `.7z` `.tar` `.tar.gz` `.tar.bz2` `.tar.xz`（RAR / ISO 仅可读取，不支持写出） |
 | ZIP 加密 | WinZip AES-256（AE-2），压缩时设置密码 |
 | 7z 加密 | AES-256（zesven / LZMA2） |
 | 分卷压缩 | 支持分卷输出与分卷识别 |
@@ -74,8 +74,9 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `NachaZip_x.y.z_x64-setup.exe` | NSIS 安装版（推荐） |
-| `NachaZip_x.y.z_x64_setup.msi` | MSI 安装包 |
+| Windows `.exe` / `.zip` | NSIS 安装版与便携压缩包 |
+| Linux `.AppImage` | 免安装单文件运行 |
+| Android `.apk` | 移动端安装包 |
 
 > 当前版本：**0.1.0**（`tauri.conf.json`）。应用内「关于 → 检查更新」可自动检测新版本。
 
@@ -85,7 +86,7 @@
 
 ### 环境要求
 
-- [Rust](https://rustup.rs/)（rust-version ≥ 1.85）
+- [Rust](https://rustup.rs/)（rust-version ≥ 1.88）
 - [Node.js](https://nodejs.org/) + npm
 - Windows 10/11（文件关联、右键菜单等 Windows 专属功能）
 
@@ -138,7 +139,7 @@ sayhi_zip/
 │   └── src-tauri/          # Rust 后端
 │       ├── main.rs         # 入口（注册 37 个命令）
 │       ├── commands.rs     # 全部 Tauri 命令
-│       ├── engine/         # 8 个格式引擎 + EngineFactory
+│       ├── engine/         # 9 个格式引擎 + EngineFactory
 │       ├── service/        # decompress / compress / bundle 服务层
 │       ├── config/         # settings（config.yaml 持久化）
 │       └── updater.rs      # GitHub Releases 更新器
@@ -188,6 +189,9 @@ A：zesven 库的限制——头部加密的 7z 不输入密码无法解析目�
 **Q：RAR 文件能解压吗？**
 A：RAR 仅支持**读取 / 浏览**，不支持写出 RAR 格式（RAR 压缩算法闭源）。普通（非头部加密）RAR 可正常列出条目并解压。
 
+**Q：ISO 镜像能打开和解压吗？**
+A：支持 ISO 9660 镜像（含 Joliet / Rock Ridge 扩展）的**只读**浏览、整包或选中条目解压与完整性测试；不支持写入 ISO 或删除条目，也不支持 UDF 镜像。ISO 不入文件关联，可从「打开压缩包」对话框选择。
+
 **Q：修复功能为什么是灰色的？**
 A：修复只在校验失败时可用——先点「校验」，失败后才能修复，修复结果为 `*.repaired.zip`。
 
@@ -195,4 +199,6 @@ A：修复只在校验失败时可用——先点「校验」，失败后才能�
 
 ## 📄 许可
 
-本项目源码见仓库；第三方依赖各自遵循其许可证（zip、zesven、tar、flate2、bzip2、xz2、rar-reader、tauri 等）。
+本项目采用 **GPL-3.0-or-later** 许可证，详见 [LICENSE](LICENSE)。
+
+第三方依赖各自遵循其许可证（zip、zesven、tar、flate2、bzip2、xz2、rar-reader、hadris-iso、tauri 等；hadris-iso 为 MIT，与 GPL v3 兼容）。

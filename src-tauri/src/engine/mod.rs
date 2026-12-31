@@ -16,6 +16,7 @@ use zip::result::ZipError;
 
 use crate::config::bundle::BundleSource;
 
+pub mod iso_engine;
 pub mod rar_engine;
 pub mod sevenz_engine;
 pub mod split;
@@ -42,6 +43,7 @@ pub enum ArchiveFormat {
     TarXz,
     Sevenz,
     Rar,
+    Iso,
 }
 
 impl ArchiveFormat {
@@ -55,6 +57,7 @@ impl ArchiveFormat {
             "tar.xz" | "txz" => Some(Self::TarXz),
             "7z" | "7zip" => Some(Self::Sevenz),
             "rar" => Some(Self::Rar),
+            "iso" => Some(Self::Iso),
             _ => None,
         }
     }
@@ -77,6 +80,7 @@ impl ArchiveFormat {
                 "tar" => Some(Self::Tar),
                 "7z" => Some(Self::Sevenz),
                 "rar" => Some(Self::Rar),
+            "iso" => Some(Self::Iso),
                 _ => None,
             },
             None => None,
@@ -165,6 +169,7 @@ impl ArchiveFormat {
             Self::TarXz => "tar.xz",
             Self::Sevenz => "7z",
             Self::Rar => "rar",
+            Self::Iso => "iso",
         }
     }
 
@@ -178,6 +183,7 @@ impl ArchiveFormat {
             Self::TarXz => "TAR.XZ",
             Self::Sevenz => "7Z",
             Self::Rar => "RAR",
+            Self::Iso => "ISO",
         }
     }
 
@@ -186,7 +192,7 @@ impl ArchiveFormat {
         match self {
             Self::Zip | Self::TarGz | Self::TarBz2 | Self::TarXz | Self::Sevenz => 6,
             Self::Tar => 0,
-            Self::Rar => 0,
+            Self::Rar | Self::Iso => 0,
         }
     }
 }
@@ -407,6 +413,7 @@ impl EngineFactory {
             ArchiveFormat::TarXz => Box::new(tar_xz_engine::TarXzEngine),
             ArchiveFormat::Sevenz => Box::new(sevenz_engine::SevenzEngine),
             ArchiveFormat::Rar => Box::new(rar_engine::RarEngine),
+            ArchiveFormat::Iso => Box::new(iso_engine::IsoEngine),
         })
     }
 

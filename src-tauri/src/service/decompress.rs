@@ -80,7 +80,7 @@ pub fn decompress(
 }
 
 /// 按选中条目解压：`select` 收到归档内路径（`/` 分隔），返回 true 才写出。
-/// 支持 ZIP / TAR 系 / RAR / 7Z；`password` 对 ZIP / 7Z 生效。
+/// 支持 ZIP / TAR 系 / RAR / 7Z / ISO（只读）；`password` 对 ZIP / 7Z 生效。
 #[allow(dead_code)]
 pub fn decompress_selected(
     archive: &Path,
@@ -146,6 +146,9 @@ pub fn decompress_selected(
             ),
             ArchiveFormat::Sevenz => crate::engine::sevenz_engine::extract_7z_selected(
                 effective, dest, policy, password, select, &progress, cancel,
+            ),
+            ArchiveFormat::Iso => crate::engine::iso_engine::extract_iso_selected(
+                effective, dest, policy, &progress, cancel, select,
             ),
         }
     })

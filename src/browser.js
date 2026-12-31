@@ -10,7 +10,7 @@ import { addSources, blockIfBusy, rerender, defaultStartFolder } from './runtime
 import { getVisibleFileRows, getVisibleEntryRows, syncToolbarState } from './render.js'
 import { t } from './i18n.js'
 
-const ARCHIVE_FILTERS = ['zip', '7z', 'rar', 'tar', 'gz', 'tgz', 'bz2', 'tbz2', 'xz', 'txz']
+const ARCHIVE_FILTERS = ['zip', '7z', 'rar', 'iso', 'tar', 'gz', 'tgz', 'bz2', 'tbz2', 'xz', 'txz']
 
 // ============================================================================
 // 初始化与目录浏览

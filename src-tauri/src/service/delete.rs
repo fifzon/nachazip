@@ -66,6 +66,7 @@ pub fn delete(
         ArchiveFormat::TarBz2 => delete_tar_bz2(archive, to_delete, &progress, cancel),
         ArchiveFormat::TarXz => delete_tar_xz(archive, to_delete, &progress, cancel),
         ArchiveFormat::Rar => Err(EngineError::WriteNotSupported(ArchiveFormat::Rar)),
+        ArchiveFormat::Iso => Err(EngineError::WriteNotSupported(ArchiveFormat::Iso)),
     }
 }
 
@@ -470,6 +471,16 @@ mod tests {
         assert!(matches!(result, Err(EngineError::WriteNotSupported(ArchiveFormat::Rar))));
 
         let _ = std::fs::remove_file(&rar_path);
+    }
+
+    #[test]
+    fn delete_iso_read_only_rejected() {
+        let noop: ProgressCallback = std::sync::Arc::new(|_, _, _| {});
+        let cancel = AtomicBool::new(false);
+        let mut to_delete = HashSet::new();
+        to_delete.insert("readme.txt".to_string());
+        let result = super::delete(Path::new("sample.iso"), &to_delete, noop, &cancel);
+        assert!(matches!(result, Err(EngineError::WriteNotSupported(ArchiveFormat::Iso))));
     }
 
     /// 分卷拒绝：检测到 .001 分卷时应直接拒绝。

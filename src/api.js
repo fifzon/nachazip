@@ -63,7 +63,7 @@ export const api = {
   openReleasePage: (url) => call('open_release_page', { url }),
 }
 
-export const ARCHIVE_EXTENSIONS = ['zip', '7z', 'rar', 'tar', 'gz', 'tgz', 'bz2', 'tbz2', 'xz', 'txz']
+export const ARCHIVE_EXTENSIONS = ['zip', '7z', 'rar', 'iso', 'tar', 'gz', 'tgz', 'bz2', 'tbz2', 'xz', 'txz']
 export const WRITABLE_FORMATS = [
   { value: 'zip', label: 'ZIP (.zip)' },
   { value: '7z', label: '7Z (.7z)' },

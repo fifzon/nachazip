@@ -3,7 +3,7 @@ name = "sayhi-zip-tauri"
 description = "哪吒压缩 / NachaZip — 多格式通用压缩/解压缩工具（Tauri 桌面端）"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "GPL-3.0-or-later"
 
 # 库目标：移动端（Android/iOS）构建必需（tauri android build 以 --lib 编译）。
@@ -41,6 +41,8 @@ bzip2 = "0.4"
 xz2 = "0.1"
 zesven = "3.2"
 rar-reader = "0.1"
+# ISO 9660 只读解析（纯 Rust，MIT；测试通过 dev-dependencies 启用 write API 生成夹具）
+hadris-iso = { version = "2.5", default-features = false, features = ["std", "sync", "joliet"] }
 
 # 原生文件 / 文件夹选择对话框（仅桌面端；Android/iOS 无 rfd 后端，命令走移动端桩实现）
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
@@ -68,3 +70,5 @@ tauri-build = { version = "2", features = [] }
 
 [dev-dependencies]
 tempfile = "3"
+# 仅测试用：调用 hadris 写 API 即时生成 ISO 夹具
+hadris-iso = { version = "2.5", features = ["write"] }

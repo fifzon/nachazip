@@ -14,10 +14,10 @@ export const TINT_THEMES = TINT_THEMES_BASE
 export const THEME_LABELS = new Proxy({}, { get: (_, key) => t(`theme.${key}`) })
 export const TASK_KIND_LABELS = new Proxy({}, { get: (_, key) => t(`task.${key}`) })
 
-export const ARCHIVE_EXTS = ['zip', '7z', 'rar', 'tar', 'gz', 'tgz', 'bz2', 'tbz2', 'xz', 'txz']
+export const ARCHIVE_EXTS = ['zip', '7z', 'rar', 'iso', 'tar', 'gz', 'tgz', 'bz2', 'tbz2', 'xz', 'txz']
 const ARCHIVE_SUFFIXES = [
   '.tar.gz', '.tar.bz2', '.tar.xz',
-  '.zip', '.7z', '.rar', '.tar', '.tgz', '.tbz2', '.tbz', '.gz', '.bz2', '.xz', '.txz',
+  '.zip', '.7z', '.rar', '.iso', '.tar', '.tgz', '.tbz2', '.tbz', '.gz', '.bz2', '.xz', '.txz',
 ]
 
 export const RECENTS_KEY = 'sayhi.zip.recents.v1'

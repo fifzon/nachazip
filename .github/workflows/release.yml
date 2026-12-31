@@ -123,14 +123,16 @@ jobs:
       - name: Tauri android init
         run: pnpm run tauri android init
 
+      # i686-linux-android (32 位 x86) 无法编译 zesven -> crc64fast 1.1.0
+      # (_mm_extract_epi64 在 32 位 x86 stdarch 不存在)，限定为 3 个现代 ABI。
       - name: Tauri android build
-        run: pnpm run tauri android build
+        run: pnpm run tauri android build --target aarch64 --target armv7 --target x86_64
 
       - name: Upload android artifacts
         uses: actions/upload-artifact@v7
         with:
           name: android
-          path: src-tauri/gen/android/app/build/outputs/apk/release/*.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk
 
   release:
     needs: [build-windows, build-linux, build-android]

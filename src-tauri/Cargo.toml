@@ -23,8 +23,7 @@ chrono = "0.4"
 
 # 常用系统目录（快速访问）
 dirs = "6"
-# 原生文件 / 文件夹选择对话框
-rfd = "0.15"
+# 原生文件 / 文件夹选择对话框（Android 不支持 rfd，仅桌面端引入）
 # 系统图标转 PNG data URL
 base64 = "0.23"
 png = "0.18"
@@ -60,7 +59,7 @@ windows-sys-shell = { package = "windows-sys", version = "0.101", features = [
 ] }
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dev-dependencies]
 tempfile = "3"

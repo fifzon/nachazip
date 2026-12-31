@@ -105,6 +105,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: stable
+          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
 
       - name: Setup Node
         uses: actions/setup-node@v5
@@ -123,7 +124,7 @@ jobs:
         run: pnpm run tauri android init
 
       - name: Tauri android build
-        run: pnpm run tauri android build -- --release
+        run: pnpm run tauri android build
 
       - name: Upload android artifacts
         uses: actions/upload-artifact@v7

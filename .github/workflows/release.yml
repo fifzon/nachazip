@@ -46,7 +46,8 @@ jobs:
         run: |
           $exe = "target/release/sayhi-zip-tauri.exe"
           if (-not (Test-Path $exe)) { throw "missing $exe" }
-          Compress-Archive -Path $exe -DestinationPath "target/release/NaZhaZip_0.1.0_x64-portable.zip" -Force
+          Copy-Item $exe "target/release/NaZhaZip.exe" -Force
+          Compress-Archive -Path "target/release/NaZhaZip.exe" -DestinationPath "target/release/NaZhaZip_0.1.0_x64-portable.zip" -Force
 
       - name: Upload windows artifacts
         uses: actions/upload-artifact@v7

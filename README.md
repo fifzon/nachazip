@@ -1,8 +1,8 @@
 # 哪吒压缩 / NaZhaZip
 
-多格式通用压缩 / 解压缩工具（Windows 桌面应用）。
+**跨平台**多格式通用压缩 / 解压缩工具，支持 **Windows / Linux 桌面端**与 **Android 移动端**。
 
-基于 **Tauri 2 + Rust** 构建，前端为原生 ES Module（无框架），支持中英双语界面、多套外观主题、GitHub Releases 自动更新。
+基于 **Tauri 2 + Rust** 构建，前端为原生 ES Module（无框架），支持中英双语界面、多套外观主题；桌面端支持 GitHub Releases 自动更新，移动端通过系统文件选择器（SAF）打开归档。
 
 ---
 
@@ -48,10 +48,11 @@
 ### 高级功能
 
 - **YAML 打包**：通过 YAML 清单批量定义打包任务（`bundle_from_yaml`），支持 `bundle.yml` 一键执行。
-- **文件关联**：双击压缩包用本应用打开（当前用户注册表，免管理员）。
-- **右键菜单**：资源管理器右键「压缩 / 解压」集成（可开关）。
-- **检查更新**：对接 GitHub Releases，支持检查、下载、取消、安装更新与打开发布页。
-- **启动动作**：支持通过文件关联 / 命令行参数传递的启动动作（如双击文件直接打开）。
+- **文件关联**（Windows）：双击压缩包用本应用打开（当前用户注册表，免管理员）。
+- **右键菜单**（Windows）：资源管理器右键「压缩 / 解压」集成（可开关）。
+- **系统文件选择器**（Android / iOS）：调用 `tauri-plugin-dialog` 的系统 SAF 选择归档与保存解压结果。
+- **检查更新**（桌面端）：对接 GitHub Releases，支持检查、下载、取消、安装更新与打开发布页。
+- **启动动作**（Windows）：支持通过文件关联 / 命令行参数传递的启动动作（如双击文件直接打开）。
 
 ### 界面与设置
 
@@ -70,15 +71,18 @@
 
 ## 📦 下载与安装
 
-前往 [Releases](../../releases) 下载最新安装包：
+前往 [Releases](../../releases) 下载对应平台的安装包（均以 `NaZhaZip` 开头）：
 
-| 文件 | 说明 |
-| --- | --- |
-| Windows `.exe` / `.zip` | NSIS 安装版与便携压缩包 |
-| Linux `.AppImage` | 免安装单文件运行 |
-| Android `.apk` | 移动端安装包 |
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows | `NaZhaZip_x.y.z_x64-setup.exe` | NSIS 安装版 |
+| Windows | `NaZhaZip_x.y.z_x64_en-US.msi` | MSI 安装包 |
+| Windows | `NaZhaZip_x.y.z_x64-portable.zip` | 免安装便携版（内含 `NaZhaZip.exe`） |
+| Linux | `NaZhaZip_x.y.z_amd64.AppImage` | 免安装单文件运行 |
+| Linux | `NaZhaZip_x.y.z_amd64.deb` | Debian / Ubuntu 安装包 |
+| Android | `NaZhaZip_x.y.z_android.apk` | 移动端安装包（arm64-v8a / armeabi-v7a / x86_64） |
 
-> 当前版本：**0.1.0**（`tauri.conf.json`）。应用内「关于 → 检查更新」可自动检测新版本。
+> 当前版本：**0.1.1**。桌面端「关于 → 检查更新」可自动检测新版本。
 
 ---
 
@@ -87,8 +91,9 @@
 ### 环境要求
 
 - [Rust](https://rustup.rs/)（rust-version ≥ 1.88）
-- [Node.js](https://nodejs.org/) + npm
-- Windows 10/11（文件关联、右键菜单等 Windows 专属功能）
+- [Node.js](https://nodejs.org/) + pnpm 9（或 npm）
+- 桌面端系统依赖：Windows 10/11；Linux 需 `libwebkit2gtk-4.1-dev`、`libgtk-3-dev`、`libayatana-appindicator3-dev` 等（详见 `.github/workflows/release.yml`）
+- Android 构建：JDK 17、Android SDK / NDK，以及 Rust targets `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`
 
 ### 开发运行
 
@@ -96,10 +101,10 @@
 cd tauri_project
 
 # 前端依赖
-npm install
+pnpm install
 
-# 启动开发模式（Vite + Tauri 热更新）
-npm run tauri dev
+# 启动桌面开发模式（Vite + Tauri 热更新）
+pnpm run tauri dev
 ```
 
 ### 生产构建
@@ -107,8 +112,12 @@ npm run tauri dev
 ```bash
 cd tauri_project
 
-npm run build          # 前端构建（dist/）
-npm run tauri build    # 生成安装包（src-tauri/target/release/bundle/）
+pnpm run build         # 前端构建（dist/）
+pnpm run tauri build   # 桌面安装包（workspace 根目录 target/release/bundle/）
+
+# Android（排除 32 位 x86；crc64fast 不支持 i686-linux-android）
+pnpm run tauri android init
+pnpm run tauri android build --target aarch64 --target armv7 --target x86_64
 ```
 
 ### 仅测试后端
@@ -136,13 +145,16 @@ sayhi_zip/
 │   │   ├── api.js          # invoke 桥接
 │   │   ├── runtime.js      # 对话框 / 忙碌守卫
 │   │   └── i18n.js         # 中英双语字典（331 键 × 2）
-│   └── src-tauri/          # Rust 后端
-│       ├── main.rs         # 入口（注册 37 个命令）
-│       ├── commands.rs     # 全部 Tauri 命令
-│       ├── engine/         # 9 个格式引擎 + EngineFactory
-│       ├── service/        # decompress / compress / bundle 服务层
-│       ├── config/         # settings（config.yaml 持久化）
-│       └── updater.rs      # GitHub Releases 更新器
+│   ├── src-tauri/          # Rust 后端
+│   │   ├── main.rs         # 桌面入口
+│   │   ├── lib.rs          # 跨平台 run()（mobile_entry_point，注册 37 个命令）
+│   │   ├── commands.rs     # 全部 Tauri 命令
+│   │   ├── engine/         # 9 个格式引擎 + EngineFactory
+│   │   ├── service/        # decompress / compress / bundle 服务层
+│   │   ├── config/         # settings（config.yaml 持久化）
+│   │   ├── gen/android/    # Android Gradle 工程（3 个 ABI）
+│   │   └── updater.rs      # GitHub Releases 更新器
+│   └── .github/workflows/  # tag 触发的跨平台 Release CI
 ├── gpui_project/           # GPUI 原生 UI 实验项目（备用实现）
 ├── docs/
 │   └── 应用分析与优化方案.md  # 应用功能与优化分析文档
@@ -179,6 +191,9 @@ sayhi_zip/
 ---
 
 ## ❓ 常见问题
+
+**Q：支持哪些平台？**
+A：Windows（x64）、Linux（x64）与 Android（arm64-v8a / armeabi-v7a / x86_64）；三者由同一套 Rust 核心与前端驱动，CI 在 `v*.*.*` tag 时自动构建并发布全部平台产物。文件关联与右键菜单仅 Windows 提供，Android 使用系统 SAF 文件选择器。
 
 **Q：加密压缩包为什么不用输密码就能看？**
 A：应用只读取归档的目录元数据（文件名、大小、加密标记），不解密内容。实际解压时才需要密码。

@@ -46,7 +46,7 @@ jobs:
         run: |
           $exe = "target/release/sayhi-zip-tauri.exe"
           if (-not (Test-Path $exe)) { throw "missing $exe" }
-          Compress-Archive -Path $exe -DestinationPath "target/release/NachaZip_0.1.0_x64-portable.zip" -Force
+          Compress-Archive -Path $exe -DestinationPath "target/release/NaZhaZip_0.1.0_x64-portable.zip" -Force
 
       - name: Upload windows artifacts
         uses: actions/upload-artifact@v7
@@ -141,12 +141,17 @@ jobs:
       - name: Tauri android build
         run: pnpm run tauri android build --target aarch64 --target armv7 --target x86_64
 
+      - name: Rename Android APK
+        run: |
+          apk="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk"
+          mv "$apk" "src-tauri/gen/android/app/build/outputs/apk/universal/release/NaZhaZip_0.1.0_android.apk"
+
       - name: Upload android artifacts
         uses: actions/upload-artifact@v7
         with:
           name: android
           if-no-files-found: error
-          path: src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/release/NaZhaZip_*.apk
 
   release:
     needs: [build-windows, build-linux, build-android]

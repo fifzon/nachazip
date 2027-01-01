@@ -1,4 +1,4 @@
-# 哪吒压缩 / NachaZip
+# 哪吒压缩 / NaZhaZip
 
 多格式通用压缩 / 解压缩工具（Windows 桌面应用）。
 

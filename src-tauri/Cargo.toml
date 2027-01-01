@@ -1,6 +1,6 @@
 [package]
 name = "sayhi-zip-tauri"
-description = "哪吒压缩 / NachaZip — 多格式通用压缩/解压缩工具（Tauri 桌面端）"
+description = "哪吒压缩 / NaZhaZip — 多格式通用压缩/解压缩工具（Tauri 桌面端）"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.88"

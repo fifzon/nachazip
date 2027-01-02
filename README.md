@@ -63,12 +63,6 @@
 
 ---
 
-## 🖼️ 界面预览
-
-> 应用图标由 `_design/logo2.png` 统一生成（exe / png / ico 全套）。
-
----
-
 ## 📦 下载与安装
 
 前往 [Releases](../../releases) 下载对应平台的安装包（均以 `NaZhaZip` 开头）：
